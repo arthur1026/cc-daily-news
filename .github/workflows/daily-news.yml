@@ -1,0 +1,26 @@
+name: Daily News Digest
+
+on:
+  schedule:
+    # 13:00 UTC daily (~9am ET / 6am PT)
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Send daily news email
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: arthurluchen@gmail.com
+          TOPIC_FILE: topic.md
+          MAX_ITEMS_PER_TOPIC: "5"
+        run: python scripts/send_daily_news.py
